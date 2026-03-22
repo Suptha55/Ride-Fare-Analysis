@@ -10,7 +10,7 @@ import logging
 
 def main():
     setup_logger()
-    logging.info("🚀 Ride Engine Started")
+    logging.info("Ride Engine Started")
 
     try:
         drivers = load_drivers("../data/drivers.csv")
@@ -32,7 +32,7 @@ def main():
         performance.to_csv("../outputs/driver_performance.csv", index=False)
         anomaly_df.to_csv("../outputs/anomaly_report.csv", index=False)
 
-        logging.info("Outputs saved successfully ✅")
+        logging.info("Outputs saved successfully")
 
     except Exception as e:
         logging.error(f"Error occurred: {e}", exc_info=True)
