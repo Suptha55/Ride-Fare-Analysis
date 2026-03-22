@@ -77,6 +77,79 @@ class TestRideEngine(unittest.TestCase):
 
         result = calculate_driver_performance(rides)
         self.assertEqual(result["total_earnings"].iloc[0], 300)
+    
+    def test_risk_score_calculation(self):
+        rides = pd.DataFrame({
+            "driver_id": [1, 1],
+            "ride_id": [1, 2],
+            "fare_amount": [600, 100],  # one high fare
+            "ride_time": ["2024-01-01 10:00:00", "2024-01-01 10:01:00"]
+        })
+
+        rides["ride_time"] = pd.to_datetime(rides["ride_time"])
+        result = calculate_driver_performance(rides)
+
+        # high_fare = 1 → 20
+        # rapid_ride = 1 → 30
+        # total = 50
+        self.assertEqual(result["risk_score"].iloc[0], 50)
+
+    def test_driver_ranking(self):
+        rides = pd.DataFrame({
+            "driver_id": [1, 2],
+            "ride_id": [1, 2],
+            "fare_amount": [500, 100],
+            "ride_time": ["2024-01-01", "2024-01-01"]
+        })
+
+        rides["ride_time"] = pd.to_datetime(rides["ride_time"])
+        result = calculate_driver_performance(rides)
+
+        rank_driver_1 = result[result["driver_id"] == 1]["rank"].iloc[0]
+        self.assertEqual(rank_driver_1, 1.0)
+
+    def test_high_risk_category(self):
+        rides = pd.DataFrame({
+            "driver_id": [1, 1],
+            "ride_id": [1, 2],
+            "fare_amount": [600, 600],
+            "ride_time": ["2024-01-01 10:00:00", "2024-01-01 10:01:00"]
+        })
+
+        rides["ride_time"] = pd.to_datetime(rides["ride_time"])
+        result = calculate_driver_performance(rides)
+
+        self.assertEqual(result["category"].iloc[0], "HIGH_RISK")
+
+    def test_top_driver_category(self):
+        rides = pd.DataFrame({
+            "driver_id": [1,1],
+            "ride_id": [1,2],
+            "fare_amount": [300,300],
+            "ride_time": [
+                "2024-01-01 10:00:00",
+                "2024-01-01 10:10:00"
+            ]
+        })
+
+        rides["ride_time"] = pd.to_datetime(rides["ride_time"])
+
+        result = calculate_driver_performance(rides)
+
+        self.assertEqual(result["category"].iloc[0], "TOP_DRIVER")
+
+    def test_normal_category(self):
+        rides = pd.DataFrame({
+            "driver_id": [1],
+            "ride_id": [1],
+            "fare_amount": [100],
+            "ride_time": ["2024-01-01"]
+        })
+
+        rides["ride_time"] = pd.to_datetime(rides["ride_time"])
+        result = calculate_driver_performance(rides)
+
+        self.assertEqual(result["category"].iloc[0], "NORMAL")
 
 
 if __name__ == "__main__":
